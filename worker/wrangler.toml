@@ -1,0 +1,9 @@
+name = "ask-divya-ai"
+main = "index.js"
+compatibility_date = "2026-12-16"
+
+[vars]
+GEMINI_MODEL = "gemini-2.5-flash"
+
+[secrets]
+required = ["GEMINI_API_KEY"]
