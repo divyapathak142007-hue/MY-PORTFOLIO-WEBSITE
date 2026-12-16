@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#102f38">
+  <title>Blog | Divya Pathak</title>
+  <meta name="description" content="Read articles from The Story Behind the Event by Divya Pathak.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#0b2027;--panel:#102f38;--panel2:#153b43;--gold:#d6ad55;--cream:#f4f0e7;--muted:#b9c9c8;--line:rgba(244,240,231,.13)}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--cream);font-family:"DM Sans",sans-serif;line-height:1.65;min-height:100vh}
+    body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.14;background-image:radial-gradient(#d6ad55 .7px,transparent .7px);background-size:25px 25px;z-index:-1}
+    a{color:inherit;text-decoration:none}.wrap{width:min(1120px,90%);margin:auto}
+    nav{position:sticky;top:0;z-index:5;background:rgba(11,32,39,.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+    .nav-inner{height:76px;display:flex;align-items:center;justify-content:space-between}.brand{font:700 1.1rem "Space Grotesk";letter-spacing:.08em}.brand span{color:var(--gold)}
+    .nav-links{display:flex;gap:28px;align-items:center;color:var(--muted);font-size:.9rem}.nav-links a:hover,.nav-links a.active{color:var(--gold)}
+    .hero{padding:82px 0 42px}.eyebrow{color:var(--gold);font-size:.75rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+    h1,h2,h3{font-family:"Space Grotesk",sans-serif;line-height:1.15}h1{font-size:clamp(2.8rem,7vw,5rem);margin:12px 0}h1 span{color:var(--gold)}
+    .hero p{color:var(--muted);max-width:650px}.source{display:inline-flex;margin-top:12px;color:var(--gold);border:1px solid #d6ad5570;border-radius:999px;padding:10px 16px;font-weight:600}
+    .posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:20px 0 90px}
+    .post{overflow:hidden;background:linear-gradient(145deg,#153b43,#102f38);border:1px solid var(--line);border-radius:20px;display:flex;flex-direction:column;min-height:300px;transition:.25s}
+    .post:hover{transform:translateY(-5px);border-color:#d6ad5580}.post img{width:100%;height:190px;object-fit:cover;background:#183c43}
+    .post-body{padding:22px;display:flex;flex-direction:column;flex:1}.date{font-size:.78rem;color:var(--gold)}.post h2{font-size:1.25rem;margin:9px 0}.post p{font-size:.92rem;color:var(--muted);margin:0 0 20px}.read{margin-top:auto;color:var(--gold);font-weight:700}
+    .status{grid-column:1/-1;padding:26px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--muted)}
+    footer{border-top:1px solid var(--line);padding:26px 0;color:#8da5a4;font-size:.85rem}
+    @media(max-width:850px){.posts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:560px){.nav-inner{height:auto;min-height:66px;align-items:flex-start;padding:20px 0;gap:16px;flex-direction:column}.nav-links{gap:18px;flex-wrap:wrap}.hero{padding-top:55px}.posts{grid-template-columns:1fr}.post img{height:210px}}
+  </style>
+</head>
+<body>
+  <nav><div class="wrap nav-inner"><a class="brand" href="index.html">D<span>P</span>.</a><div class="nav-links"><a href="index.html">Home</a><a class="active" href="blog.html">Blog</a><a href="index.html#about">About</a><a href="index.html#contact">Contact</a></div></div></nav>
+  <main class="wrap">
+    <header class="hero"><div class="eyebrow">Ideas, stories & discoveries</div><h1>My <span>Blog.</span></h1><p>Explore my latest articles from <strong>The Story Behind the Event</strong>. New posts published on Blogger will appear here automatically.</p><a class="source" href="https://thestorybehindtheevent.blogspot.com/" target="_blank" rel="noopener noreferrer">Visit the original blog ↗</a></header>
+    <section class="posts" id="posts" aria-live="polite"><div class="status">Loading latest articles…</div></section>
+  </main>
+  <footer><div class="wrap">© <span id="year"></span> Divya Pathak · Articles are published on Blogger.</div></footer>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    const postsBox = document.getElementById("posts");
+    function showStatus(message){postsBox.innerHTML="";const item=document.createElement("div");item.className="status";item.textContent=message;postsBox.appendChild(item);}
+    function renderBloggerPosts(data){
+      const entries=data && data.feed && data.feed.entry ? data.feed.entry : [];
+      if(!entries.length){showStatus("No published articles were found yet. Visit the original blog to explore your posts.");return;}
+      postsBox.innerHTML="";
+      entries.forEach(entry=>{
+        const title=entry.title && entry.title.$t ? entry.title.$t : "Untitled article";
+        const published=entry.published && entry.published.$t ? new Date(entry.published.$t) : null;
+        const date=published && !Number.isNaN(published.getTime()) ? published.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}) : "";
+        const links=entry.link || [];
+        const postUrl=(links.find(link=>link.rel==="alternate")||{}).href || "https://thestorybehindtheevent.blogspot.com/";
+        const content=(entry.content && entry.content.$t) || (entry.summary && entry.summary.$t) || "";
+        const parsed=new DOMParser().parseFromString(content,"text/html");
+        const excerpt=(parsed.body.textContent||"").replace(/\s+/g," ").trim().slice(0,170);
+        const image=(parsed.querySelector("img")||{}).src || (entry.media$thumbnail && entry.media$thumbnail.url ? entry.media$thumbnail.url.replace(/\/s\d+(-c)?\//,"/s800/") : "");
+        const card=document.createElement("article");card.className="post";
+        if(image){const img=document.createElement("img");img.src=image;img.alt=title;img.loading="lazy";card.appendChild(img);}
+        const body=document.createElement("div");body.className="post-body";
+        const dateEl=document.createElement("div");dateEl.className="date";dateEl.textContent=date;
+        const heading=document.createElement("h2");heading.textContent=title;
+        const summary=document.createElement("p");summary.textContent=excerpt ? excerpt+(content.length>170?"…":"") : "Open this article to read the full story.";
+        const read=document.createElement("a");read.className="read";read.href=postUrl;read.target="_blank";read.rel="noopener noreferrer";read.textContent="Read article ↗";
+        body.append(dateEl,heading,summary,read);card.appendChild(body);postsBox.appendChild(card);
+      });
+    }
+    window.renderBloggerPosts=renderBloggerPosts;
+    const feedScript=document.createElement("script");
+    feedScript.src="https://thestorybehindtheevent.blogspot.com/feeds/posts/default?alt=json-in-script&max-results=12&callback=renderBloggerPosts";
+    feedScript.onerror=()=>showStatus("We couldn’t load the Blogger feed right now. Please try again later or visit the original blog.");
+    document.body.appendChild(feedScript);
+  </script>
+</body>
+</html>
