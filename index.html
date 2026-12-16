@@ -40,6 +40,15 @@
     @media(max-width:800px){.hero{grid-template-columns:1fr;text-align:center;padding-top:140px;gap:10px}.intro{margin:auto}.actions{justify-content:center}.hero-art{min-height:340px}.orbit{width:270px}.about-grid{grid-template-columns:1fr}.skills{grid-template-columns:repeat(2,1fr)}.contact{align-items:flex-start;flex-direction:column}}
     @media(max-width:560px){.nav-inner{height:66px}.menu{display:block}.nav-links{display:none;position:absolute;top:66px;left:0;right:0;background:#0b2027;padding:20px 5%;border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start;gap:18px}.nav-links.open{display:flex}.skills,.projects{grid-template-columns:1fr}section{padding:70px 0}.hero-art{min-height:300px}.orbit{width:230px}.tag1{right:-8%}.tag2{left:-10%}.footer{flex-direction:column}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+    /* Ask Divya AI */
+    .ai-launcher{position:fixed;right:22px;bottom:22px;z-index:50;border:1px solid var(--gold);background:var(--gold);color:#172b2d;border-radius:999px;padding:14px 19px;font-weight:700;box-shadow:0 10px 35px #0006;cursor:pointer}
+    .ai-panel{position:fixed;right:22px;bottom:84px;width:min(380px,calc(100vw - 28px));height: min(540px,calc(100vh - 120px));z-index:51;background:#102f38;border:1px solid rgba(214,173,85,.5);border-radius:20px;box-shadow:0 18px 60px #0009;display:none;flex-direction:column;overflow:hidden}
+    .ai-panel.open{display:flex}.ai-head{padding:16px 18px;background:#153b43;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+    .ai-head strong{color:var(--gold);font-family:"Space Grotesk"}.ai-head button{background:none;border:0;color:var(--cream);font-size:1.3rem;cursor:pointer}
+    .ai-messages{padding:16px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:12px}.ai-msg{max-width:90%;padding:11px 13px;border-radius:14px;font-size:.9rem;white-space:pre-wrap;overflow-wrap:anywhere}.ai-msg.bot{background:#153b43;color:var(--cream);align-self:flex-start}.ai-msg.user{background:var(--gold);color:#172b2d;align-self:flex-end}
+    .ai-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}.ai-form input{min-width:0;flex:1;background:#0b2027;color:var(--cream);border:1px solid var(--line);border-radius:999px;padding:12px}.ai-form button{background:var(--gold);color:#172b2d;border:0;border-radius:999px;padding:0 16px;font-weight:700;cursor:pointer}.ai-note{padding:0 14px 10px;color:var(--muted);font-size:.7rem}
+
   </style>
 </head>
 <body>
@@ -103,8 +112,39 @@
       <div class="contact-links"><strong>Get in touch</strong><a href="mailto:divyapathak142007@gmail.com">divyapathak142007@gmail.com</a><a href="https://github.com/divyapathak142007-hue" target="_blank" rel="noopener noreferrer">github.com/divyapathak142007-hue</a><span>Delhi, India</span><span style="color:var(--muted);font-size:.82rem">Languages: Hindi · English</span></div>
     </div></div></section>
   </main>
+  <button class="ai-launcher" id="aiLauncher" type="button">✦ Ask Divya AI</button>
+  <section class="ai-panel" id="aiPanel" aria-label="Ask Divya AI chat">
+    <div class="ai-head"><strong>✦ Ask Divya AI</strong><button id="aiClose" type="button" aria-label="Close chat">×</button></div>
+    <div class="ai-messages" id="aiMessages"><div class="ai-msg bot">Hi! I can answer questions about Divya’s education, skills, projects and professional interests. What would you like to know?</div></div>
+    <form class="ai-form" id="aiForm"><input id="aiInput" maxlength="500" autocomplete="off" placeholder="Ask me about Divya…" aria-label="Your question" required><button type="submit">Send</button></form>
+    <div class="ai-note">AI-generated answers may be inaccurate. Please verify important details.</div>
+  </section>
   <footer class="wrap footer"><span>© <span id="year"></span> Divya Pathak. Built with curiosity.</span><a href="#home">Back to top ↑</a></footer>
   <script>
+    // Configure this after deploying the Cloudflare Worker backend.
+    const AI_API_URL = "PASTE_YOUR_CLOUDFLARE_WORKER_URL_HERE";
+    const aiLauncher=document.getElementById("aiLauncher"), aiPanel=document.getElementById("aiPanel");
+    const aiClose=document.getElementById("aiClose"), aiForm=document.getElementById("aiForm");
+    const aiInput=document.getElementById("aiInput"), aiMessages=document.getElementById("aiMessages");
+    const chatHistory=[];
+    aiLauncher.addEventListener("click",()=>aiPanel.classList.add("open"));
+    aiClose.addEventListener("click",()=>aiPanel.classList.remove("open"));
+    function addAiMessage(text,role){const el=document.createElement("div");el.className="ai-msg "+role;el.textContent=text;aiMessages.appendChild(el);aiMessages.scrollTop=aiMessages.scrollHeight;return el;}
+    aiForm.addEventListener("submit",async event=>{
+      event.preventDefault();const message=aiInput.value.trim();if(!message)return;
+      addAiMessage(message,"user");aiInput.value="";chatHistory.push({role:"user",parts:[{text:message}]});
+      const pending=addAiMessage("Thinking…","bot");
+      if(AI_API_URL.startsWith("PASTE_")){pending.textContent="The chatbot interface is ready, but its secure backend still needs to be deployed and connected.";return;}
+      aiForm.querySelector("button").disabled=true;
+      try{
+        const response=await fetch(AI_API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message,history:chatHistory.slice(-8,-1)})});
+        const data=await response.json();if(!response.ok)throw new Error(data.error||"The assistant is temporarily unavailable.");
+        pending.textContent=data.reply||"I couldn't create an answer. Please try again.";
+        chatHistory.push({role:"model",parts:[{text:pending.textContent}]});
+      }catch(error){pending.textContent=error.message||"Connection problem. Please try again later.";}
+      finally{aiForm.querySelector("button").disabled=false;}
+    });
+
     document.getElementById('year').textContent = new Date().getFullYear();
     const menuBtn=document.getElementById('menuBtn'), navLinks=document.getElementById('navLinks');
     menuBtn.addEventListener('click',()=>navLinks.classList.toggle('open'));
